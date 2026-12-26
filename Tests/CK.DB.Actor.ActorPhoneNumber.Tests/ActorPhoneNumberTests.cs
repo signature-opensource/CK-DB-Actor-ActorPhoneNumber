@@ -93,7 +93,7 @@ public class ActorPhoneNumberTests
             // We need a connection that stays Opened because we are playing with begin tran/rollback across queries.
             ctx[phoneNumbers.Database].PreOpen();
 
-            var uniquePhoneNumber = UniqueLocalPhoneNumber().Substring( 0, 9 );
+            var uniquePhoneNumber = UniqueLocalPhoneNumber();
             var uId1 = user.CreateUser( ctx, 1, Guid.NewGuid().ToString() );
             phoneNumbers.AddPhoneNumber( ctx, 1, uId1, uniquePhoneNumber + "1", isPrimary: false ).ShouldBe( uId1, "The 1 is the primary phone number." );
             phoneNumbers.AddPhoneNumber( ctx, 1, uId1, uniquePhoneNumber + "0", false ).ShouldBe( uId1 );
@@ -368,13 +368,7 @@ public class ActorPhoneNumberTests
 
     static string UniqueInternationalPhoneNumber() => UniquePhoneNumber( "33123" );
 
-    static string UniquePhoneNumber( string prefix )
-    {
-        string suffix = Guid.NewGuid()
-            .ToByteArray()
-            .Take( 2 )
-            .Select( b => Convert.ToString( b, 8 ).PadLeft( 3, '0' ) )
-            .Aggregate( ( s1, s2 ) => $"{s1}{s2}" );
-        return $"{prefix}{suffix}";
-    }
+    // The database keeps the numbers of the previous runs: 9 random digits (the column has 16 characters) so that a number
+    // is not one of them.
+    static string UniquePhoneNumber( string prefix ) => $"{prefix}{Random.Shared.Next( 1_000_000_000 ):D9}";
 }
